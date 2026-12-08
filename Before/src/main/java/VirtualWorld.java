@@ -56,19 +56,27 @@ public final class VirtualWorld extends PApplet {
         this.scheduler.updateOnTime(frameTime);
     }
 
-    // Just for debugging and for P5
-    // Be sure to refactor this method as appropriate
     public void mousePressed() {
         Point pressed = mouseToPoint();
-        System.out.println("CLICK! " + pressed.x + ", " + pressed.y);
-
-        Optional<Entity> entityOptional = world.getOccupant(pressed);
-        if (entityOptional.isPresent()) {
-            Entity entity = entityOptional.get();
-            System.out.println(entity.getId() + ": " + entity.getKind() + " : " + entity.getHealth());
+        if (world.withinBounds(pressed)) {
+            world.burnSurroundingTiles(imageStore, pressed);
+            spawnGoblin(pressed);
         }
-
     }
+    public void spawnGoblin(Point point){
+        if (world.withinBounds(point) && !world.isOccupied(point)){
+            String goblinId = "goblin"+(Math.random()*400+100);
+            Entity goblin = Entity.createGoblin(goblinId, point, Entity.GOBLIN_ACTION_PERIOD, Entity.GOBLIN_ANIMATION_PERIOD, imageStore.getImageList("goblin"));
+            world.addEntity(goblin);
+            goblin.scheduleActions(scheduler, world, imageStore);
+        }
+    }
+
+
+    //TODO: create meteor event
+    // 1) upon mouse click, burns the surrounding tiles in a two block radius
+    // 2) wherever the user clicks should be fire goblin that goes to the nearest house and burns it
+    // 3) the meteor impact should also destroy the surrounding entities
 
     public void scheduleActions(WorldModel world, EventScheduler scheduler, ImageStore imageStore) {
         for (Entity entity : world.getEntities()) {

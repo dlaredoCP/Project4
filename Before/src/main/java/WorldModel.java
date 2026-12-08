@@ -1,7 +1,9 @@
 import processing.core.PApplet;
 import processing.core.PImage;
 
+import java.awt.*;
 import java.util.*;
+import java.util.List;
 
 /**
  * Represents the 2D World in which this simulation is running.
@@ -162,6 +164,24 @@ public final class WorldModel {
         } else {
             return Optional.empty();
         }
+    }
+
+    public void burnSurroundingTiles(ImageStore imageStore, Point clicked){
+        Background burned_ground = new Background("burned_ground", imageStore.getImageList("burned_ground"));
+        for (int xOffset=-2; xOffset<=2; xOffset++){
+            for (int yOffset=-2; yOffset<=2; yOffset++){
+                if (xOffset==0 || yOffset==0 || Math.abs(xOffset)==Math.abs(yOffset)){
+                    Point nearbyBurned = new Point(xOffset+clicked.x,yOffset+clicked.y);
+                    if (withinBounds(nearbyBurned)){
+                        setBackgroundCell(nearbyBurned, burned_ground);
+                    }
+                }
+            }
+        }
+    }
+
+    public void burnTile(){
+
     }
 
     public void setBackgroundCell(Point pos, Background background) {

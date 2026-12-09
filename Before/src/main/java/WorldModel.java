@@ -188,6 +188,26 @@ public final class WorldModel {
         this.background[pos.y][pos.x] = background;
     }
 
+    public void createExplosion(Point center, Background explosionBackground) {
+
+        // Loop through the 3x3 area surrounding the clicked tile
+        for (int dy = -1; dy <= 1; dy++) {
+            for (int dx = -1; dx <= 1; dx++) {
+
+                // Calculate the position of the affected tile
+                Point affected = new Point(
+                        center.x + dx,
+                        center.y + dy
+                );
+
+                // Only update tiles that exist inside the world
+                if (withinBounds(affected)) {
+                    setBackgroundCell(affected, explosionBackground);
+                }
+            }
+        }
+    }
+
     public Background getBackgroundCell(Point pos) {
         return this.background[pos.y][pos.x];
     }

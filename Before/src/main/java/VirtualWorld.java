@@ -26,6 +26,7 @@ public final class VirtualWorld extends PApplet {
     private WorldModel world;
     private WorldView view;
     private EventScheduler scheduler;
+    private Background explosionBackground;
 
     public void settings() {
         size(VIEW_WIDTH, VIEW_HEIGHT);
@@ -38,6 +39,12 @@ public final class VirtualWorld extends PApplet {
         parseCommandLine(ARGS);
         loadImages(IMAGE_LIST_FILE_NAME);
         loadWorld(loadFile, this.imageStore);
+
+        // Initialize the explosion background
+        explosionBackground = new Background(
+                "explosion",
+                imageStore.getImageList("explosion")
+        );
 
         this.view = new WorldView(VIEW_ROWS, VIEW_COLS, this, world, TILE_WIDTH, TILE_HEIGHT);
         this.scheduler = new EventScheduler();
@@ -57,11 +64,13 @@ public final class VirtualWorld extends PApplet {
     }
 
     public void mousePressed() {
+        // Get the world position where the user clicked
         Point pressed = mouseToPoint();
-        if (world.withinBounds(pressed)) {
-            world.burnSurroundingTiles(imageStore, pressed);
-            spawnGoblin(pressed);
-        }
+
+        System.out.println("EXPLOSION at " + pressed.x + ", " + pressed.y);
+
+        // Create an explosion centered on the clicked tile
+        world.createExplosion(pressed, explosionBackground);
     }
     public void spawnGoblin(Point point){
         if (world.withinBounds(point) && !world.isOccupied(point)){

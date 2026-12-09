@@ -42,6 +42,8 @@ public final class Action {
             case FAIRY -> this.entity.executeFairyActivity(this.world, this.imageStore, scheduler);
             case DUDE_NOT_FULL -> this.entity.executeDudeNotFullActivity(this.world, this.imageStore, scheduler);
             case DUDE_FULL -> this.entity.executeDudeFullActivity(this.world, this.imageStore, scheduler);
+            case GOBLIN -> this.entity.executeGoblinActivity(this.world, this.imageStore, scheduler);
+            //TODO: implement goblin
             default ->
                     throw new UnsupportedOperationException(String.format("executeActivityAction not supported for %s", this.entity.getKind()));
         }

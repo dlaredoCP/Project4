@@ -49,6 +49,9 @@ public class Entity {
     public static final double TREE_ACTION_MIN = 1.000;
     public static final int TREE_HEALTH_MAX = 3;
     public static final int TREE_HEALTH_MIN = 1;
+    public static final String GOBLIN_KEY = "goblin";
+    public static final double GOBLIN_ACTION_PERIOD = 0.3;
+    public static final double GOBLIN_ANIMATION_PERIOD = 0.1;
 
     // Instance variables
     private final EntityKind kind;
@@ -170,6 +173,26 @@ public class Entity {
         return newPos;
     }
 
+    public Point nextPositionGoblin(WorldModel world, Point destPos) {
+        int horiz = Integer.signum(destPos.x - this.position.x);
+        Point newPos = new Point(this.position.x + horiz, this.position.y);
+
+        if (horiz != 0 && world.withinBounds(newPos)
+                && !world.isOccupied(newPos)) {
+            return newPos;
+        }
+
+        int vert = Integer.signum(destPos.y - this.position.y);
+        newPos = new Point(this.position.x, this.position.y + vert);
+
+        if (vert != 0 && world.withinBounds(newPos)
+                && !world.isOccupied(newPos)) {
+            return newPos;
+        }
+
+        return this.position;
+    }
+
     public boolean moveToFull(WorldModel world, Entity target, EventScheduler scheduler) {
         if (this.position.adjacent(target.position)) {
             return true;
@@ -194,6 +217,21 @@ public class Entity {
             if (!this.position.equals(nextPos)) {
                 world.moveEntity(scheduler, this, nextPos);
             }
+            return false;
+        }
+    }
+
+    public boolean moveToGoblin(WorldModel world, Entity target, EventScheduler scheduler) {
+        if (this.position.adjacent(target.position)) {
+            return true;
+        } else {
+            Point nextPos = this.nextPositionGoblin(
+                    world, target.position);
+
+            if (!this.position.equals(nextPos)) {
+                world.moveEntity(scheduler, this, nextPos);
+            }
+
             return false;
         }
     }
@@ -318,6 +356,9 @@ public class Entity {
                 scheduler.scheduleEvent(this, Action.createActivityAction(this, world, imageStore), this.actionPeriod);
                 scheduler.scheduleEvent(this, Action.createAnimationAction(this, 0), getAnimationPeriod());
                 break;
+            case GOBLIN:
+                scheduler.scheduleEvent(this, Action.createActivityAction(this, world, imageStore), this.actionPeriod);
+                scheduler.scheduleEvent(this, Action.createAnimationAction(this, 0), getAnimationPeriod());
 
             default:
         }
@@ -331,6 +372,20 @@ public class Entity {
         } else {
             scheduler.scheduleEvent(this, Action.createActivityAction(this, world, imageStore), this.actionPeriod);
         }
+    }
+
+    public void executeGoblinActivity(WorldModel world, ImageStore imageStore, EventScheduler scheduler) {
+        Optional<Entity> target = world.findNearest(this.position, new ArrayList<>(List.of(EntityKind.HOUSE)));
+        if (target.isPresent()) {
+            if (moveToGoblin(world, target.get(), scheduler)) {
+                Point housePos = target.get().position;
+                world.removeEntity(scheduler, target.get());
+                world.setBackgroundCell(housePos, new Background("burned_ground", imageStore.getImageList("burned_ground")));
+                world.removeEntity(scheduler, this);
+                return;
+            }
+        }
+        scheduler.scheduleEvent(this, Action.createActivityAction(this, world, imageStore), this.actionPeriod);
     }
 
     public void executeDudeNotFullActivity(WorldModel world, ImageStore imageStore, EventScheduler scheduler) {
@@ -376,7 +431,7 @@ public class Entity {
 
     public double getAnimationPeriod() {
         return switch (this.kind) {
-            case DUDE_FULL, DUDE_NOT_FULL, OBSTACLE, FAIRY, SAPLING, TREE -> this.animationPeriod;
+            case DUDE_FULL, DUDE_NOT_FULL, OBSTACLE, FAIRY, SAPLING, TREE, GOBLIN -> this.animationPeriod;
             default ->
                     throw new UnsupportedOperationException(String.format("getAnimationPeriod not supported for %s", this.kind));
         };
@@ -389,6 +444,11 @@ public class Entity {
         return this.id.isEmpty() ? null :
                 String.format("%s %d %d %d", this.id, this.position.x, this.position.y, this.imageIndex);
     }
+
+    public static Entity createGoblin(String id, Point position, double actionPeriod, double animationPeriod, List<PImage> images){
+        return new Entity(EntityKind.GOBLIN, id, position, images, 0, 0, actionPeriod, animationPeriod, 0, 0);
+    }
+
 
     /**
      * Creates a new House.

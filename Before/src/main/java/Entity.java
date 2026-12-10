@@ -213,7 +213,6 @@ public class Entity {
             return true;
         } else {
             Point nextPos = this.nextPositionDude(world, target.position);
-
             if (!this.position.equals(nextPos)) {
                 world.moveEntity(scheduler, this, nextPos);
             }
@@ -225,13 +224,10 @@ public class Entity {
         if (this.position.adjacent(target.position)) {
             return true;
         } else {
-            Point nextPos = this.nextPositionGoblin(
-                    world, target.position);
-
+            Point nextPos = this.nextPositionGoblin(world, target.position);
             if (!this.position.equals(nextPos)) {
                 world.moveEntity(scheduler, this, nextPos);
             }
-
             return false;
         }
     }

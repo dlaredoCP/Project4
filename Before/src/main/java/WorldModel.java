@@ -308,7 +308,6 @@ public final class WorldModel {
     public void removeEntityAt(Point pos) {
         if (withinBounds(pos) && this.getOccupancyCell(pos) != null) {
             Entity entity = this.getOccupancyCell(pos);
-
             /* This moves the entity just outside of the grid for
              * debugging purposes. */
             entity.setPosition(new Point(-1, -1));
@@ -367,8 +366,6 @@ public final class WorldModel {
 
     public void tryAddEntity(Entity entity) {
         if (this.isOccupied(entity.getPosition())) {
-            // arguably the wrong type of exception, but we are not
-            // defining our own exceptions yet
             throw new IllegalArgumentException("position occupied");
         }
 

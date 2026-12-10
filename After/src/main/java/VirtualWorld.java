@@ -36,6 +36,8 @@ public final class VirtualWorld extends PApplet {
     private  EventScheduler scheduler;
     private Background explosionBackground;
 
+    private int goblinCount = 0;
+
     public void settings() {
         size(VIEW_WIDTH, VIEW_HEIGHT);
     }
@@ -48,11 +50,7 @@ public final class VirtualWorld extends PApplet {
         loadImages(IMAGE_LIST_FILE_NAME);
         loadWorld(loadFile, this.imageStore);
 
-        // initialize the explosion background
-        explosionBackground = new Background(
-                "explosion",
-                imageStore.getImageList("explosion")
-        );
+        explosionBackground = new Background("explosion", imageStore.getImageList("explosion"));
 
         this.view = new WorldView(VIEW_ROWS, VIEW_COLS, this, world, TILE_WIDTH, TILE_HEIGHT);
         this.scheduler = new EventScheduler();
@@ -71,32 +69,21 @@ public final class VirtualWorld extends PApplet {
         scheduler.updateOnTime(frameTime);
     }
 
-    // Just for debugging and for P5
-    // Be sure to refactor this method as appropriate
-
     public void mousePressed() {
-        // get the world position that the user clicked
         Point pressed = mouseToPoint();
-
         System.out.println("EXPLOSION at " + pressed.x + ", " + pressed.y);
-
-        // loop through the 3x3 area surrounding the clicked tile
         for (int dy = -1; dy <= 1; dy++) {
             for (int dx = -1; dx <= 1; dx++) {
-
-                // calculate the position of the affected tile
-                Point affected = new Point(
-                        pressed.x + dx,
-                        pressed.y + dy
-                );
-
-                // only update tiles inside the world
+                Point affected = new Point(pressed.x + dx, pressed.y + dy);
                 if (world.withinBounds(affected)) {
-
-                    // replace the background with the explosion image
                     world.setBackgroundCell(affected, explosionBackground);
                 }
             }
+        }
+        if (world.withinBounds(pressed) && !world.isOccupied(pressed)) {
+            Goblin goblin = new Goblin("goblin_" + goblinCount++, pressed, imageStore.getImageList(Goblin.GOBLIN_KEY), 0.5, 0.1);
+            world.addEntity(goblin);
+            goblin.scheduleActions(scheduler, world, imageStore);
         }
     }
 

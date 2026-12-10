@@ -72,12 +72,6 @@ public final class VirtualWorld extends PApplet {
         }
     }
 
-
-    //TODO: create meteor event
-    // 1) upon mouse click, burns the surrounding tiles in a two block radius
-    // 2) wherever the user clicks should be fire goblin that goes to the nearest house and burns it
-    // 3) the meteor impact should also destroy the surrounding entities
-
     public void scheduleActions(WorldModel world, EventScheduler scheduler, ImageStore imageStore) {
         for (Entity entity : world.getEntities()) {
             entity.scheduleActions(scheduler, world, imageStore);

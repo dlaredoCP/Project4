@@ -32,20 +32,11 @@ public final class VirtualWorld extends PApplet {
         size(VIEW_WIDTH, VIEW_HEIGHT);
     }
 
-    /*
-       Processing entry point for "sketch" setup.
-    */
     public void setup() {
         parseCommandLine(ARGS);
         loadImages(IMAGE_LIST_FILE_NAME);
         loadWorld(loadFile, this.imageStore);
-
-        // Initialize the explosion background
-        explosionBackground = new Background(
-                "explosion",
-                imageStore.getImageList("explosion")
-        );
-
+        explosionBackground = new Background("explosion", imageStore.getImageList("explosion"));
         this.view = new WorldView(VIEW_ROWS, VIEW_COLS, this, world, TILE_WIDTH, TILE_HEIGHT);
         this.scheduler = new EventScheduler();
         this.startTimeMillis = System.currentTimeMillis();
@@ -69,6 +60,7 @@ public final class VirtualWorld extends PApplet {
         world.createExplosion(pressed, explosionBackground);
         spawnGoblin(pressed);
     }
+
     public void spawnGoblin(Point point){
         if (world.withinBounds(point) && !world.isOccupied(point)){
             String goblinId = "goblin"+(Math.random()*400+100);

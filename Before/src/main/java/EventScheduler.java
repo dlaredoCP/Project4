@@ -49,7 +49,6 @@ public final class EventScheduler {
         double time = this.currentTime + afterPeriod;
         Event event = new Event(action, time, entity);
         this.eventQueue.add(event);
-        // update list of pending events for the given entity
         List<Event> pending = this.pendingEvents.getOrDefault(entity, new LinkedList<>());
         pending.add(event);
         this.pendingEvents.put(entity, pending);

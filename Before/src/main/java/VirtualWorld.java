@@ -36,7 +36,7 @@ public final class VirtualWorld extends PApplet {
         parseCommandLine(ARGS);
         loadImages(IMAGE_LIST_FILE_NAME);
         loadWorld(loadFile, this.imageStore);
-        explosionBackground = new Background("explosion", imageStore.getImageList("explosion"));
+        explosionBackground = new Background("burned_ground", imageStore.getImageList("burned_ground"));
         this.view = new WorldView(VIEW_ROWS, VIEW_COLS, this, world, TILE_WIDTH, TILE_HEIGHT);
         this.scheduler = new EventScheduler();
         this.startTimeMillis = System.currentTimeMillis();

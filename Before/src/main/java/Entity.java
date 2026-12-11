@@ -376,7 +376,7 @@ public class Entity {
             if (moveToGoblin(world, target.get(), scheduler)) {
                 Point housePos = target.get().position;
                 world.removeEntity(scheduler, target.get());
-                world.setBackgroundCell(housePos, new Background("explosion", imageStore.getImageList("explosion")));
+                world.setBackgroundCell(housePos, new Background("burned_ground", imageStore.getImageList("burned_ground")));
                 world.removeEntity(scheduler, this);
                 return;
             }

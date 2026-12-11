@@ -64,13 +64,10 @@ public final class VirtualWorld extends PApplet {
     }
 
     public void mousePressed() {
-        // Get the world position where the user clicked
         Point pressed = mouseToPoint();
-
         System.out.println("EXPLOSION at " + pressed.x + ", " + pressed.y);
-
-        // Create an explosion centered on the clicked tile
         world.createExplosion(pressed, explosionBackground);
+        spawnGoblin(pressed);
     }
     public void spawnGoblin(Point point){
         if (world.withinBounds(point) && !world.isOccupied(point)){
